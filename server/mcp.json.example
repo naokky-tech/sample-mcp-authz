@@ -1,0 +1,12 @@
+{
+  "name": "MCP AuthZ Demo",
+  "command": "python",
+  "args": [
+    "app.py"
+  ],
+  "env": {
+    "AUTHZ_BACKEND": "cerbos",
+    "CERBOS_URL": "http://localhost:3592",
+    "OPA_URL": "http://localhost:8181"
+  }
+}

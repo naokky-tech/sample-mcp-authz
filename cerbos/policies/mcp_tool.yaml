@@ -1,0 +1,30 @@
+# cerbos/policies/mcp_tool.yaml
+apiVersion: "api.cerbos.dev/v1"
+resourcePolicy:
+  version: "default"
+  resource: "mcp.tool"
+  rules:
+    - actions: ["invoke"]
+      effect: EFFECT_ALLOW
+      roles: ["dev", "admin"]   # RBAC
+      condition:
+        match:
+          all:
+            of:
+              - expr: request.resource.attr.client.name in ["claude-desktop","cursor"]
+              - expr: request.resource.attr.tool.name in ["aws.ec2.start_instances","search.docs"]
+              - expr: request.resource.attr.args.region == "ap-northeast-1"
+              - expr: !(
+                  (request.resource.attr.args.exists(k, k == "query")) &&
+                  request.resource.attr.args["query"].matches("(?i)drop\s+table")
+                )
+  schemas:
+    resource:
+      ref: "#/schemas/McpTool"
+schemas:
+  McpTool:
+    type: object
+    properties:
+      client: { type: object, properties: { name: {type: string}, version: {type: string} } }
+      tool:   { type: object, properties: { name: {type: string} } }
+      args:   { type: object, additionalProperties: true }
